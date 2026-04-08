@@ -1,21 +1,25 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Mentor Dashboard</title>
+    <title>Mentor Dashboard Pro</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         body {
             margin: 0;
-            font-family: Arial;
-            background: #0f172a;
+            font-family: 'Segoe UI';
+            background: linear-gradient(135deg, #0f172a, #020617);
             color: white;
         }
 
         header {
             text-align: center;
             padding: 20px;
-            font-size: 28px;
+            font-size: 30px;
             color: #38bdf8;
+            font-weight: bold;
         }
 
         .container {
@@ -37,6 +41,7 @@
             color: white;
             border-radius: 8px;
             cursor: pointer;
+            transition: 0.3s;
         }
 
         button:hover {
@@ -49,22 +54,29 @@
             padding: 20px;
         }
 
+        .card {
+            background: #020617;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(0,255,204,0.2);
+        }
+
         input {
-            padding: 8px;
+            padding: 10px;
             margin: 5px;
-            border-radius: 5px;
+            border-radius: 6px;
             border: none;
         }
 
         table {
             width: 100%;
-            margin-top: 20px;
             border-collapse: collapse;
         }
 
         th, td {
             padding: 10px;
-            border: 1px solid #444;
+            border: 1px solid #333;
             text-align: center;
         }
 
@@ -72,80 +84,90 @@
             background: #38bdf8;
             color: black;
         }
+
+        canvas {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+        }
     </style>
 </head>
 
 <body>
 
-<header>🎓 Mentor Dashboard (GUI Version)</header>
+<header>🎓 Mentor Dashboard PRO</header>
 
 <div class="container">
 
     <div class="sidebar">
-        <button onclick="showSection('add')">Add Student</button>
-        <button onclick="showSection('search')">Search Student</button>
-        <button onclick="showSection('update')">Update Marks</button>
-        <button onclick="showSection('delete')">Delete Student</button>
-        <button onclick="showSection('report')">View Reports</button>
+        <button onclick="show('add')">Add</button>
+        <button onclick="show('search')">Search</button>
+        <button onclick="show('update')">Update</button>
+        <button onclick="show('delete')">Delete</button>
+        <button onclick="show('report')">Reports</button>
     </div>
 
     <div class="main">
 
         <!-- ADD -->
-        <div id="add" class="section">
+        <div id="add" class="card">
             <h2>Add Student</h2>
             <input id="reg" placeholder="RegNo">
             <input id="name" placeholder="Name">
             <input id="cat1" placeholder="CAT1">
             <input id="cat2" placeholder="CAT2">
             <input id="fat" placeholder="FAT">
-            <button onclick="addStudent()">Add</button>
+            <button onclick="add()">Add</button>
         </div>
 
         <!-- SEARCH -->
-        <div id="search" class="section" style="display:none;">
-            <h2>Search Student</h2>
-            <input id="searchReg" placeholder="RegNo">
-            <button onclick="searchStudent()">Search</button>
-            <p id="searchResult"></p>
+        <div id="search" class="card" style="display:none;">
+            <h2>Search</h2>
+            <input id="sreg" placeholder="RegNo">
+            <button onclick="search()">Search</button>
+            <p id="sout"></p>
         </div>
 
         <!-- UPDATE -->
-        <div id="update" class="section" style="display:none;">
-            <h2>Update Student</h2>
-            <input id="upReg" placeholder="RegNo">
-            <input id="upCat1" placeholder="CAT1">
-            <input id="upCat2" placeholder="CAT2">
-            <input id="upFat" placeholder="FAT">
-            <button onclick="updateStudent()">Update</button>
+        <div id="update" class="card" style="display:none;">
+            <h2>Update</h2>
+            <input id="ureg" placeholder="RegNo">
+            <input id="uc1" placeholder="CAT1">
+            <input id="uc2" placeholder="CAT2">
+            <input id="uf" placeholder="FAT">
+            <button onclick="update()">Update</button>
         </div>
 
         <!-- DELETE -->
-        <div id="delete" class="section" style="display:none;">
-            <h2>Delete Student</h2>
-            <input id="delReg" placeholder="RegNo">
-            <button onclick="deleteStudent()">Delete</button>
+        <div id="delete" class="card" style="display:none;">
+            <h2>Delete</h2>
+            <input id="dreg" placeholder="RegNo">
+            <button onclick="del()">Delete</button>
         </div>
 
         <!-- REPORT -->
-        <div id="report" class="section" style="display:none;">
-            <h2>All Students</h2>
-            <table id="table">
-                <tr>
-                    <th>RegNo</th><th>Name</th><th>Total</th><th>Average</th><th>Grade</th>
-                </tr>
-            </table>
+        <div id="report" class="card" style="display:none;">
+            <h2>Students</h2>
+            <table id="table"></table>
+
+            <h2>Grade Distribution</h2>
+            <canvas id="chart"></canvas>
         </div>
 
     </div>
 </div>
 
 <script>
-let students = [];
+let students = JSON.parse(localStorage.getItem("students")) || [];
 
-function showSection(id) {
-    document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
-    document.getElementById(id).style.display = 'block';
+function save(){
+    localStorage.setItem("students", JSON.stringify(students));
+}
+
+function show(id){
+    document.querySelectorAll('.card').forEach(x=>x.style.display='none');
+    document.getElementById(id).style.display='block';
+    if(id==='report') load();
 }
 
 function grade(avg){
@@ -155,59 +177,60 @@ function grade(avg){
     return 'F';
 }
 
-function addStudent(){
-    let r = reg.value;
-    let n = name.value;
-    let c1 = +cat1.value, c2 = +cat2.value, f = +fat.value;
-
-    let total = c1+c2+f;
-    let avg = total/3;
-
-    students.push({r,n,total,avg,g:grade(avg)});
-    alert("Student Added");
+function add(){
+    let r=reg.value,n=name.value,c1=+cat1.value,c2=+cat2.value,f=+fat.value;
+    let t=c1+c2+f,avg=t/3;
+    students.push({r,n,t,avg,g:grade(avg)});
+    save();
+    alert("Added");
 }
 
-function searchStudent(){
-    let r = searchReg.value;
-    let s = students.find(x=>x.r==r);
-    searchResult.innerText = s ? JSON.stringify(s) : "Not found";
+function search(){
+    let s=students.find(x=>x.r==sreg.value);
+    sout.innerText = s ? JSON.stringify(s) : "Not found";
 }
 
-function updateStudent(){
-    let r = upReg.value;
-    let s = students.find(x=>x.r==r);
-    if(!s){ alert("Not found"); return; }
-
-    let c1 = +upCat1.value, c2 = +upCat2.value, f = +upFat.value;
-    s.total = c1+c2+f;
-    s.avg = s.total/3;
-    s.g = grade(s.avg);
-
+function update(){
+    let s=students.find(x=>x.r==ureg.value);
+    if(!s){alert("Not found");return;}
+    let c1=+uc1.value,c2=+uc2.value,f=+uf.value;
+    s.t=c1+c2+f;
+    s.avg=s.t/3;
+    s.g=grade(s.avg);
+    save();
     alert("Updated");
 }
 
-function deleteStudent(){
-    let r = delReg.value;
-    students = students.filter(x=>x.r!=r);
+function del(){
+    students=students.filter(x=>x.r!=dreg.value);
+    save();
     alert("Deleted");
 }
 
-function loadTable(){
-    let table = document.getElementById("table");
-    table.innerHTML = "<tr><th>RegNo</th><th>Name</th><th>Total</th><th>Average</th><th>Grade</th></tr>";
+function load(){
+    let t=document.getElementById("table");
+    t.innerHTML="<tr><th>Reg</th><th>Name</th><th>Total</th><th>Avg</th><th>Grade</th></tr>";
+
+    let count={A:0,B:0,C:0,F:0};
 
     students.forEach(s=>{
-        table.innerHTML += `<tr>
-            <td>${s.r}</td>
-            <td>${s.n}</td>
-            <td>${s.total}</td>
-            <td>${s.avg.toFixed(2)}</td>
-            <td>${s.g}</td>
-        </tr>`;
+        t.innerHTML+=`<tr>
+        <td>${s.r}</td>
+        <td>${s.n}</td>
+        <td>${s.t}</td>
+        <td>${s.avg.toFixed(2)}</td>
+        <td>${s.g}</td></tr>`;
+        count[s.g]++;
+    });
+
+    new Chart(document.getElementById("chart"),{
+        type:'pie',
+        data:{
+            labels:['A','B','C','F'],
+            datasets:[{data:[count.A,count.B,count.C,count.F]}]
+        }
     });
 }
-
-setInterval(loadTable,1000);
 </script>
 
 </body>
