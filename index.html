@@ -1,144 +1,124 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
     <title>Mentor Dashboard</title>
 
     <style>
         body {
             margin: 0;
-            font-family: 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #0f172a, #020617);
+            font-family: Arial;
+            background: #0f172a;
             color: white;
         }
 
         header {
-            background: #020617;
-            padding: 20px;
             text-align: center;
+            padding: 20px;
             font-size: 28px;
-            font-weight: bold;
             color: #38bdf8;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
 
         .container {
             display: flex;
-            padding: 20px;
-            gap: 20px;
         }
 
         .sidebar {
             width: 250px;
             background: #020617;
             padding: 20px;
-            border-radius: 10px;
         }
 
-        .sidebar h3 {
-            color: #00ffcc;
-            margin-bottom: 15px;
-        }
-
-        .sidebar ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        .sidebar li {
-            padding: 10px;
+        button {
+            width: 100%;
+            padding: 12px;
             margin-bottom: 10px;
+            border: none;
             background: #0f172a;
+            color: white;
             border-radius: 8px;
             cursor: pointer;
-            transition: 0.3s;
         }
 
-        .sidebar li:hover {
+        button:hover {
             background: #38bdf8;
             color: black;
         }
 
         .main {
             flex: 1;
-        }
-
-        .card {
-            background: #020617;
             padding: 20px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-            box-shadow: 0 0 10px rgba(0,255,204,0.3);
         }
 
-        .card h2 {
-            color: #00ffcc;
-        }
-
-        #console {
+        #output {
             background: black;
-            height: 350px;
+            height: 400px;
             overflow-y: scroll;
             padding: 10px;
             border-radius: 10px;
             font-family: monospace;
             color: #00ffcc;
         }
-
-        footer {
-            text-align: center;
-            padding: 10px;
-            background: #020617;
-            color: gray;
-        }
     </style>
 </head>
 
 <body>
 
-<header>
-    🎓 Smart Student Performance System – Mentor Dashboard
-</header>
+<header>🎓 Mentor Dashboard</header>
 
 <div class="container">
 
-    <!-- Sidebar -->
     <div class="sidebar">
-        <h3>📋 Menu</h3>
-        <ul>
-            <li>Add Student</li>
-            <li>Search Student</li>
-            <li>Update Marks</li>
-            <li>Delete Student</li>
-            <li>View Reports</li>
-        </ul>
+        <button onclick="sendInput('1')">Add Student</button>
+        <button onclick="sendInput('2')">Search Student</button>
+        <button onclick="sendInput('3')">Update Marks</button>
+        <button onclick="sendInput('4')">Delete Student</button>
+        <button onclick="sendInput('5')">View Reports</button>
     </div>
 
-    <!-- Main Content -->
     <div class="main">
-
-        <div class="card">
-            <h2>📊 Project Overview</h2>
-            <p>
-                This system allows mentors to manage student records efficiently.
-                It supports adding, updating, deleting, and analyzing student performance.
-            </p>
-        </div>
-
-        <div class="card">
-            <h2>⚙️ Console Output</h2>
-            <div id="console"></div>
-        </div>
-
+        <h2>Console Output</h2>
+        <div id="output"></div>
     </div>
 
 </div>
 
-<footer>
-    Developed by Kalyan | OOP C++ Mini Project
-</footer>
+<script>
+    var Module = {
+        print: function(text) {
+            document.getElementById("output").innerHTML += text + "<br>";
+        }
+    };
 
-<!-- WASM JS -->
+    function sendInput(choice) {
+        let input = choice + "\\n";
+
+        if (choice === '1') {
+            let data = prompt("Enter: RegNo Name CAT1 CAT2 FAT");
+            input += data + "\\n";
+        }
+        else if (choice === '2') {
+            let reg = prompt("Enter RegNo");
+            input += reg + "\\n";
+        }
+        else if (choice === '3') {
+            let reg = prompt("Enter RegNo");
+            let marks = prompt("Enter CAT1 CAT2 FAT");
+            input += reg + "\\n" + marks + "\\n";
+        }
+        else if (choice === '4') {
+            let reg = prompt("Enter RegNo");
+            input += reg + "\\n" + "y\\n";
+        }
+
+        Module.stdin = function() {
+            if (input.length === 0) return null;
+            let char = input.charCodeAt(0);
+            input = input.slice(1);
+            return char;
+        };
+    }
+</script>
+
 <script src="index.js"></script>
 
 </body>
