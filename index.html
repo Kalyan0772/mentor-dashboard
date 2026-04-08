@@ -49,77 +49,166 @@
             padding: 20px;
         }
 
-        #output {
-            background: black;
-            height: 400px;
-            overflow-y: scroll;
+        input {
+            padding: 8px;
+            margin: 5px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
             padding: 10px;
-            border-radius: 10px;
-            font-family: monospace;
-            color: #00ffcc;
+            border: 1px solid #444;
+            text-align: center;
+        }
+
+        th {
+            background: #38bdf8;
+            color: black;
         }
     </style>
 </head>
 
 <body>
 
-<header>🎓 Mentor Dashboard</header>
+<header>🎓 Mentor Dashboard (GUI Version)</header>
 
 <div class="container">
 
     <div class="sidebar">
-        <button onclick="sendInput('1')">Add Student</button>
-        <button onclick="sendInput('2')">Search Student</button>
-        <button onclick="sendInput('3')">Update Marks</button>
-        <button onclick="sendInput('4')">Delete Student</button>
-        <button onclick="sendInput('5')">View Reports</button>
+        <button onclick="showSection('add')">Add Student</button>
+        <button onclick="showSection('search')">Search Student</button>
+        <button onclick="showSection('update')">Update Marks</button>
+        <button onclick="showSection('delete')">Delete Student</button>
+        <button onclick="showSection('report')">View Reports</button>
     </div>
 
     <div class="main">
-        <h2>Console Output</h2>
-        <div id="output"></div>
-    </div>
 
+        <!-- ADD -->
+        <div id="add" class="section">
+            <h2>Add Student</h2>
+            <input id="reg" placeholder="RegNo">
+            <input id="name" placeholder="Name">
+            <input id="cat1" placeholder="CAT1">
+            <input id="cat2" placeholder="CAT2">
+            <input id="fat" placeholder="FAT">
+            <button onclick="addStudent()">Add</button>
+        </div>
+
+        <!-- SEARCH -->
+        <div id="search" class="section" style="display:none;">
+            <h2>Search Student</h2>
+            <input id="searchReg" placeholder="RegNo">
+            <button onclick="searchStudent()">Search</button>
+            <p id="searchResult"></p>
+        </div>
+
+        <!-- UPDATE -->
+        <div id="update" class="section" style="display:none;">
+            <h2>Update Student</h2>
+            <input id="upReg" placeholder="RegNo">
+            <input id="upCat1" placeholder="CAT1">
+            <input id="upCat2" placeholder="CAT2">
+            <input id="upFat" placeholder="FAT">
+            <button onclick="updateStudent()">Update</button>
+        </div>
+
+        <!-- DELETE -->
+        <div id="delete" class="section" style="display:none;">
+            <h2>Delete Student</h2>
+            <input id="delReg" placeholder="RegNo">
+            <button onclick="deleteStudent()">Delete</button>
+        </div>
+
+        <!-- REPORT -->
+        <div id="report" class="section" style="display:none;">
+            <h2>All Students</h2>
+            <table id="table">
+                <tr>
+                    <th>RegNo</th><th>Name</th><th>Total</th><th>Average</th><th>Grade</th>
+                </tr>
+            </table>
+        </div>
+
+    </div>
 </div>
 
 <script>
-    var Module = {
-        print: function(text) {
-            document.getElementById("output").innerHTML += text + "<br>";
-        }
-    };
+let students = [];
 
-    function sendInput(choice) {
-        let input = choice + "\\n";
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+    document.getElementById(id).style.display = 'block';
+}
 
-        if (choice === '1') {
-            let data = prompt("Enter: RegNo Name CAT1 CAT2 FAT");
-            input += data + "\\n";
-        }
-        else if (choice === '2') {
-            let reg = prompt("Enter RegNo");
-            input += reg + "\\n";
-        }
-        else if (choice === '3') {
-            let reg = prompt("Enter RegNo");
-            let marks = prompt("Enter CAT1 CAT2 FAT");
-            input += reg + "\\n" + marks + "\\n";
-        }
-        else if (choice === '4') {
-            let reg = prompt("Enter RegNo");
-            input += reg + "\\n" + "y\\n";
-        }
+function grade(avg){
+    if(avg>=80) return 'A';
+    if(avg>=60) return 'B';
+    if(avg>=50) return 'C';
+    return 'F';
+}
 
-        Module.stdin = function() {
-            if (input.length === 0) return null;
-            let char = input.charCodeAt(0);
-            input = input.slice(1);
-            return char;
-        };
-    }
+function addStudent(){
+    let r = reg.value;
+    let n = name.value;
+    let c1 = +cat1.value, c2 = +cat2.value, f = +fat.value;
+
+    let total = c1+c2+f;
+    let avg = total/3;
+
+    students.push({r,n,total,avg,g:grade(avg)});
+    alert("Student Added");
+}
+
+function searchStudent(){
+    let r = searchReg.value;
+    let s = students.find(x=>x.r==r);
+    searchResult.innerText = s ? JSON.stringify(s) : "Not found";
+}
+
+function updateStudent(){
+    let r = upReg.value;
+    let s = students.find(x=>x.r==r);
+    if(!s){ alert("Not found"); return; }
+
+    let c1 = +upCat1.value, c2 = +upCat2.value, f = +upFat.value;
+    s.total = c1+c2+f;
+    s.avg = s.total/3;
+    s.g = grade(s.avg);
+
+    alert("Updated");
+}
+
+function deleteStudent(){
+    let r = delReg.value;
+    students = students.filter(x=>x.r!=r);
+    alert("Deleted");
+}
+
+function loadTable(){
+    let table = document.getElementById("table");
+    table.innerHTML = "<tr><th>RegNo</th><th>Name</th><th>Total</th><th>Average</th><th>Grade</th></tr>";
+
+    students.forEach(s=>{
+        table.innerHTML += `<tr>
+            <td>${s.r}</td>
+            <td>${s.n}</td>
+            <td>${s.total}</td>
+            <td>${s.avg.toFixed(2)}</td>
+            <td>${s.g}</td>
+        </tr>`;
+    });
+}
+
+setInterval(loadTable,1000);
 </script>
-
-<script src="index.js"></script>
 
 </body>
 </html>
