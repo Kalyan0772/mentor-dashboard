@@ -179,7 +179,7 @@ function grade(avg){
 
 function add(){
     let r=reg.value,n=name.value,c1=+cat1.value,c2=+cat2.value,f=+fat.value;
-    let t=(c1*0.30)+(c2*0.30)+(f*0.4)+30,avg=t/3;
+    let t=c1+c2+f,avg=t/3;
     students.push({r,n,t,avg,g:grade(avg)});
     save();
     alert("Added");
