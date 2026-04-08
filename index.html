@@ -159,6 +159,7 @@
 
 <script>
 let students = JSON.parse(localStorage.getItem("students")) || [];
+let chartInstance = null;
 
 function save(){
     localStorage.setItem("students", JSON.stringify(students));
@@ -178,37 +179,57 @@ function grade(avg){
 }
 
 function add(){
-    let r=reg.value,n=name.value,c1=+cat1.value,c2=+cat2.value,f=+fat.value;
-    let t=c1+c2+f,avg=t/3;
+    let r = document.getElementById("reg").value;
+    let n = document.getElementById("name").value;
+    let c1 = +document.getElementById("cat1").value;
+    let c2 = +document.getElementById("cat2").value;
+    let f  = +document.getElementById("fat").value;
+
+    if(!r || !n){ alert("Enter all details"); return; }
+
+    let t = c1 + c2 + f;
+    let avg = t / 3;
+
     students.push({r,n,t,avg,g:grade(avg)});
     save();
-    alert("Added");
+    alert("Student Added ✅");
 }
 
 function search(){
-    let s=students.find(x=>x.r==sreg.value);
-    sout.innerText = s ? JSON.stringify(s) : "Not found";
+    let reg = document.getElementById("sreg").value;
+    let s = students.find(x=>x.r==reg);
+
+    document.getElementById("sout").innerText =
+        s ? `Name: ${s.n}, Total: ${s.t}, Grade: ${s.g}` : "Not found ❌";
 }
 
 function update(){
-    let s=students.find(x=>x.r==ureg.value);
-    if(!s){alert("Not found");return;}
-    let c1=+uc1.value,c2=+uc2.value,f=+uf.value;
-    s.t=c1+c2+f;
-    s.avg=s.t/3;
-    s.g=grade(s.avg);
+    let reg = document.getElementById("ureg").value;
+    let s = students.find(x=>x.r==reg);
+
+    if(!s){ alert("Not found ❌"); return; }
+
+    let c1 = +document.getElementById("uc1").value;
+    let c2 = +document.getElementById("uc2").value;
+    let f  = +document.getElementById("uf").value;
+
+    s.t = c1 + c2 + f;
+    s.avg = s.t / 3;
+    s.g = grade(s.avg);
+
     save();
-    alert("Updated");
+    alert("Updated ✅");
 }
 
 function del(){
-    students=students.filter(x=>x.r!=dreg.value);
+    let reg = document.getElementById("dreg").value;
+    students = students.filter(x=>x.r!=reg);
     save();
-    alert("Deleted");
+    alert("Deleted ✅");
 }
 
 function load(){
-    let t=document.getElementById("table");
+    let t = document.getElementById("table");
     t.innerHTML="<tr><th>Reg</th><th>Name</th><th>Total</th><th>Avg</th><th>Grade</th></tr>";
 
     let count={A:0,B:0,C:0,F:0};
@@ -223,11 +244,19 @@ function load(){
         count[s.g]++;
     });
 
-    new Chart(document.getElementById("chart"),{
+    // Destroy previous chart (IMPORTANT)
+    if(chartInstance){
+        chartInstance.destroy();
+    }
+
+    chartInstance = new Chart(document.getElementById("chart"),{
         type:'pie',
         data:{
             labels:['A','B','C','F'],
-            datasets:[{data:[count.A,count.B,count.C,count.F]}]
+            datasets:[{
+                data:[count.A,count.B,count.C,count.F],
+                backgroundColor:['#22c55e','#3b82f6','#f59e0b','#ef4444']
+            }]
         }
     });
 }
