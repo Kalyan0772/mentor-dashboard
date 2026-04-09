@@ -178,56 +178,127 @@ function grade(avg){
     return 'F';
 }
 
-function add(){
-    let r = document.getElementById("reg").value;
-    let n = document.getElementById("name").value;
-    let c1 = +document.getElementById("cat1").value;
-    let c2 = +document.getElementById("cat2").value;
-    let f  = +document.getElementById("fat").value;
+// 🔴 VALIDATION FUNCTIONS
+function isNumber(value){
+    return /^[0-9]+$/.test(value);
+}
 
-    if(!r || !n){ alert("Enter all details"); return; }
+function isValidMarks(m){
+    return !isNaN(m) && m>=0 && m<=100;
+}
+
+// 🟢 ADD
+function add(){
+    let r = document.getElementById("reg").value.trim();
+    let n = document.getElementById("name").value.trim();
+    let c1 = document.getElementById("cat1").value;
+    let c2 = document.getElementById("cat2").value;
+    let f  = document.getElementById("fat").value;
+
+    if(!isNumber(r)){
+        alert("❌ RegNo must contain only numbers");
+        return;
+    }
+
+    if(!isValidMarks(c1) || !isValidMarks(c2) || !isValidMarks(f)){
+        alert("❌ Marks must be numbers between 0 and 100");
+        return;
+    }
+
+    if(!n){
+        alert("❌ Name cannot be empty");
+        return;
+    }
+
+    // Duplicate check
+    if(students.find(s => s.r == r)){
+        alert("❌ Duplicate RegNo not allowed");
+        return;
+    }
+
+    c1 = +c1; c2 = +c2; f = +f;
 
     let t = c1 + c2 + f;
     let avg = t / 3;
 
     students.push({r,n,t,avg,g:grade(avg)});
     save();
-    alert("Student Added ✅");
+
+    alert("✅ Student Added");
+
+    // clear inputs
+    reg.value = name.value = cat1.value = cat2.value = fat.value = "";
 }
 
+// 🟢 SEARCH
 function search(){
-    let reg = document.getElementById("sreg").value;
+    let reg = document.getElementById("sreg").value.trim();
+
+    if(!isNumber(reg)){
+        alert("❌ RegNo must be numeric");
+        return;
+    }
+
     let s = students.find(x=>x.r==reg);
 
     document.getElementById("sout").innerText =
         s ? `Name: ${s.n}, Total: ${s.t}, Grade: ${s.g}` : "Not found ❌";
 }
 
+// 🟢 UPDATE
 function update(){
-    let reg = document.getElementById("ureg").value;
+    let reg = document.getElementById("ureg").value.trim();
+
+    if(!isNumber(reg)){
+        alert("❌ RegNo must be numeric");
+        return;
+    }
+
     let s = students.find(x=>x.r==reg);
 
-    if(!s){ alert("Not found ❌"); return; }
+    if(!s){
+        alert("❌ Student not found");
+        return;
+    }
 
-    let c1 = +document.getElementById("uc1").value;
-    let c2 = +document.getElementById("uc2").value;
-    let f  = +document.getElementById("uf").value;
+    let c1 = document.getElementById("uc1").value;
+    let c2 = document.getElementById("uc2").value;
+    let f  = document.getElementById("uf").value;
+
+    if(!isValidMarks(c1) || !isValidMarks(c2) || !isValidMarks(f)){
+        alert("❌ Marks must be between 0 and 100");
+        return;
+    }
+
+    c1 = +c1; c2 = +c2; f = +f;
 
     s.t = c1 + c2 + f;
     s.avg = s.t / 3;
     s.g = grade(s.avg);
 
     save();
-    alert("Updated ✅");
+    alert("✅ Updated");
 }
 
+// 🟢 DELETE
 function del(){
-    let reg = document.getElementById("dreg").value;
+    let reg = document.getElementById("dreg").value.trim();
+
+    if(!isNumber(reg)){
+        alert("❌ RegNo must be numeric");
+        return;
+    }
+
+    let confirmDelete = confirm("Are you sure you want to delete?");
+    if(!confirmDelete) return;
+
     students = students.filter(x=>x.r!=reg);
     save();
-    alert("Deleted ✅");
+
+    alert("✅ Deleted");
 }
 
+// 🟢 LOAD TABLE + CHART
 function load(){
     let t = document.getElementById("table");
     t.innerHTML="<tr><th>Reg</th><th>Name</th><th>Total</th><th>Avg</th><th>Grade</th></tr>";
@@ -244,7 +315,6 @@ function load(){
         count[s.g]++;
     });
 
-    // Destroy previous chart (IMPORTANT)
     if(chartInstance){
         chartInstance.destroy();
     }
